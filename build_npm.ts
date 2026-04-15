@@ -18,13 +18,13 @@ await build({
   package: {
     name: '@torajs/tora',
     version: '0.1.3',
-    description: 'A lightweight web framework with a declarative map() API for Deno and Node.js',
+    description: 'A lightweight web framework with a declarative map() API for Deno, Bun and Node.js',
     license: 'MIT',
     keywords: ['web', 'framework', 'http', 'router', 'middleware', 'deno', 'node'],
-    homepage: 'https://github.com/your-username/tora',
+    homepage: 'https://github.com/torajs/tora',
     repository: {
       type: 'git',
-      url: 'https://github.com/your-username/tora.git',
+      url: 'git+https://github.com/torajs/tora.git',
     },
     engines: {
       node: '>=18.0.0',

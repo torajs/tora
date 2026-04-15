@@ -1,6 +1,8 @@
 # 🐯 Tora
 
-Named after the Japanese word for tiger, Tora is a high-performance, minimalist web framework designed around native Web Standards. Compatible with Deno, Bun and Node.js, it features a specialized declarative map() API that compiles middleware sequences during the boot phase, ensuring maximum efficiency with no added processing cost per request.
+Tora (虎) means tiger in Japanese. It is a minimalist and ultrafast web framework built on Web Standards, compatible with Deno, Bun, and Node.js. Its unique declarative `map()` API pre-computes middleware chains at startup — zero per-request overhead.
+
+---
 
 ## Why Tora?
 
@@ -53,30 +55,47 @@ app.map({
 import { Tora } from 'jsr:@tora/tora'
 ```
 
-### Node.js (npm)
+### Bun / Node.js (npm)
 
 ```bash
 npm install @torajs/tora
 ```
 
-Requires Node 18+.
+Requires Node 18+ or Bun 1+.
 
 ---
 
 ## Quick start
 
+**Deno**
 ```ts
 import { Tora } from 'jsr:@tora/tora'
 
 const app = new Tora()
-
-app.map({
-  '/': {
-    get: (ctx) => ctx.text('Hello world'),
-  },
-})
+app.map({ '/': { get: (ctx) => ctx.text('Hello world') } })
 
 Deno.serve(app.fetch)
+```
+
+**Bun**
+```ts
+import { Tora } from '@torajs/tora'
+
+const app = new Tora()
+app.map({ '/': { get: (ctx) => ctx.text('Hello world') } })
+
+Bun.serve({ fetch: app.fetch })
+```
+
+**Node.js**
+```ts
+import { Tora } from '@torajs/tora'
+import { serve } from '@torajs/tora/node'
+
+const app = new Tora()
+app.map({ '/': { get: (ctx) => ctx.text('Hello world') } })
+
+serve(app, 3000)
 ```
 
 ---
@@ -142,6 +161,94 @@ app.map({ '/api/products': productsRoutes })
 
 ---
 
+## Writing middleware
+
+A middleware is a function that receives `ctx` and `next`. Call `next()` to pass control to the next middleware or handler, and use the returned `Response` to do work after the route has responded.
+
+```ts
+import type { Context, Next } from 'jsr:@tora/tora'
+
+const myMiddleware = async (ctx: Context, next: Next) => {
+  // --- before the handler runs ---
+  console.log('incoming:', ctx.req.method, new URL(ctx.req.url).pathname)
+
+  const response = await next() // run the next middleware / handler
+
+  // --- after the handler responds ---
+  console.log('outgoing:', response.status)
+
+  return response
+}
+```
+
+Register it globally or scope it to a subtree:
+
+```ts
+app.use(myMiddleware)           // global — runs on every request
+
+app.map({
+  '/api': {
+    use: [myMiddleware],        // scoped — runs only under /api
+    '/users': {
+      get: route(myMiddleware, listUsers), // route-level — this route only
+    },
+  },
+})
+```
+
+### Execution order
+
+For a request to `GET /api/users` with the setup above, the full execution order is:
+
+```
+global middlewares → scoped middlewares → route middlewares → handler
+       ↑                    ↑                    ↑               ↑
+   app.use()           use: [...]           route(mw, ...)    handler fn
+```
+
+The "before" code in each middleware runs top-down, and the "after" code runs bottom-up as the call stack unwinds:
+
+```
+→ globalMw (before)
+  → scopedMw (before)
+    → routeMw (before)
+      → handler
+    ← routeMw (after)
+  ← scopedMw (after)
+← globalMw (after)
+```
+
+### Short-circuiting
+
+Return a response without calling `next()` to stop the chain — useful for auth guards:
+
+```ts
+const auth = async (ctx: Context, next: Next) => {
+  const token = ctx.header('authorization')
+  if (!token) return ctx.json({ error: 'Unauthorized' }, 401) // chain stops here
+  ctx.set('user', await verifyToken(token))
+  return next()
+}
+```
+
+### Passing data downstream
+
+Use `ctx.set()` / `ctx.get()` to share data between middlewares and handlers:
+
+```ts
+const auth = async (ctx: Context, next: Next) => {
+  ctx.set('user', await verifyToken(ctx.header('authorization') ?? ''))
+  return next()
+}
+
+const getProfile = (ctx: Context) => {
+  const user = ctx.get<User>('user')
+  return ctx.json(user)
+}
+```
+
+---
+
 ## Route-level middleware with `route()`
 
 Use the `route()` helper to attach middleware to a single route. It enforces at the type level that the last argument is a `Handler` and all preceding arguments are `Middleware` — a plain array gives you no such guarantee.
@@ -151,7 +258,7 @@ import { Tora, route } from 'jsr:@tora/tora'
 
 app.map({
   '/api/users': {
-    post: route(auth(), validate(schema), createUser),
+    post: route(auth, validate(schema), createUser),
     //    ^^^^^ TypeScript enforces: [...Middleware[], Handler]
   },
 })
@@ -168,7 +275,7 @@ Add a `use` key at any level. Middleware cascades down to all routes at that lev
 ```ts
 app.map({
   '/api': {
-    use: [auth()],
+    use: [auth],
     '/users': {
       get: listUsers,       // auth runs here
       '/:id': {
@@ -176,7 +283,7 @@ app.map({
       },
     },
     '/admin': {
-      use: [adminOnly()],
+      use: [adminOnly],
       get: adminDashboard,  // auth + adminOnly run here
     },
   },
@@ -255,16 +362,6 @@ ctx.setCookie('session', 'abc123', {
   path: '/',
 })
 return ctx.json({ ok: true })
-```
-
-### Sharing data between middlewares
-
-```ts
-// In middleware
-ctx.set('user', { id: 1, name: 'Alice' })
-
-// In handler
-const user = ctx.get<{ id: number; name: string }>('user')
 ```
 
 ---
@@ -387,9 +484,10 @@ console.log(tree(app))
 🐯 Tora
 /
 ├── GET: showUrl
-└── app
-    ├── GET: middlewareA → middlewareA → showUrl
-    └── POST: middlewareA → showUrl
+└── api
+    └── users
+        ├── GET: auth → listUsers
+        └── POST: auth → validate → createUser
 ```
 
 Named functions show their name. Anonymous arrows show as `<anonymous>` — a useful nudge to name your handlers.
@@ -408,9 +506,9 @@ console.log(treeCompact(app))
 🐯 Tora
 / [GET]
 ├── api
-│   ├── users [GET, POST]
+│   ├── users [GET (1), POST (2)]
 │   └── :id [GET (1), DELETE (1)]
-└── app [GET (2), POST (1)]
+└── admin [GET (2)]
 ```
 
 ---

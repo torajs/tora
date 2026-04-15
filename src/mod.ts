@@ -7,7 +7,7 @@
  *
  * @example
  * ```ts
- * import { Tora, route, logger, cors } from '@tora/tora'
+ * import { Tora, route, logger, cors } from '@torajs/tora'
  *
  * const app = new Tora()
  * app.use(logger(), cors())

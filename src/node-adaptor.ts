@@ -4,8 +4,8 @@
  *
  * @example
  * ```ts
- * import { Tora } from '@tora/tora'
- * import { serve } from '@tora/tora/node'
+ * import { Tora } from '@torajs/tora'
+ * import { serve } from '@torajs/tora/node'
  *
  * const app = new Tora()
  * app.map({ '/': { get: (ctx) => ctx.text('Hello') } })
@@ -26,7 +26,7 @@ import type { Tora } from './tora.ts'
  * @example
  * ```ts
  * import http from 'node:http'
- * import { createNodeAdapter } from '@tora/tora/node'
+ * import { createNodeAdapter } from '@torajs/tora/node'
  *
  * const server = http.createServer(createNodeAdapter(app))
  * server.listen(3000)
