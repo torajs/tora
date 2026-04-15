@@ -17,7 +17,7 @@ await build({
   },
   package: {
     name: '@torajs/tora',
-    version: '0.1.3',
+    version: '0.1.4',
     description: 'A lightweight web framework with a declarative map() API for Deno, Bun and Node.js',
     license: 'MIT',
     keywords: ['web', 'framework', 'http', 'router', 'middleware', 'deno', 'node'],

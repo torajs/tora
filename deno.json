@@ -1,6 +1,6 @@
 {
   "name": "@tora/tora",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "exports": {
     ".": "./src/mod.ts",
     "./node": "./src/node-adaptor.ts"
