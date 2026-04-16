@@ -1,5 +1,7 @@
 # 🐯 Tora
 
+> ⚠️ **Experimental.** Tora is a personal framework built to explore the `map()` idea — a declarative, tree-shaped route API that pre-computes middleware chains at startup. It powers my own projects and evolves alongside them. Expect breaking changes as the design matures.
+
 Tora (虎) means tiger in Japanese. It is a minimalist and ultrafast web framework built on Web Standards, compatible with Deno, Bun, and Node.js. Its unique declarative `map()` API pre-computes middleware chains at startup — zero per-request overhead.
 
 ---
