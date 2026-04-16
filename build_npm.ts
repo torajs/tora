@@ -5,7 +5,7 @@ await emptyDir('./npm')
 await build({
   entryPoints: [
     { name: '.', path: './src/mod.ts' },
-    { name: './node', path: './src/node-adaptor.ts' },
+    { name: './node', path: './src/adaptor/node/node-adaptor.ts' },
   ],
   outDir: './npm',
   shims: {

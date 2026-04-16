@@ -1,4 +1,4 @@
-import type { CorsOptions, Middleware } from '../types.ts'
+import type { CorsOptions, Middleware } from '../../types.ts'
 
 export function cors(options: CorsOptions = {}): Middleware {
   const {
