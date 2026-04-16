@@ -23,12 +23,24 @@ export interface CookieOptions {
  * The request context passed to every handler and middleware.
  * Provides access to the raw request, parsed parameters, helpers for reading
  * the request, and factory methods for building responses.
+ *
+ * The optional generic `P` lets controller functions declare which path params
+ * they expect, enabling full type inference without complex generics at the
+ * route level.
+ *
+ * @example
+ * ```ts
+ * const getBook: TypedHandler<{ id: string }> = (ctx) => {
+ *   const id = ctx.params.id // ✅ typed as string
+ *   return ctx.json({ id })
+ * }
+ * ```
  */
-export interface Context {
+export interface Context<P extends Record<string, string> = Record<string, string>> {
   /** The raw Web-standard `Request` object. */
   req: Request
   /** URL path parameters, e.g. `{ id: '42' }` for a route `/:id`. */
-  params: Record<string, string>
+  params: P
   /** Parsed query string parameters (lazily evaluated). */
   readonly query: Record<string, string>
   /** Store an arbitrary value for the lifetime of the request. */
@@ -62,6 +74,25 @@ export type Next = () => Response | Promise<Response>
 
 /** A route handler function. Receives the request context and returns a Response. */
 export type Handler = (ctx: Context) => Response | Promise<Response>
+
+/**
+ * A typed route handler with explicit path parameter shape.
+ * Use this when defining controllers outside of `app.map()` to get full
+ * type inference on `ctx.params`.
+ *
+ * @example
+ * ```ts
+ * const getBook: TypedHandler<{ id: string }> = (ctx) => {
+ *   const id = ctx.params.id // ✅ typed as string
+ *   return ctx.json({ id })
+ * }
+ *
+ * app.map({ '/books/:id': { get: getBook } })
+ * ```
+ */
+export type TypedHandler<P extends Record<string, string>> = (
+  ctx: Context<P>,
+) => Response | Promise<Response>
 
 /**
  * A middleware function. Receives the request context and a `next` function.

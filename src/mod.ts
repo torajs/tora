@@ -32,6 +32,7 @@ export type {
   CookieOptions,
   ErrorHandler,
   Handler,
+  TypedHandler,
   HttpError,
   Middleware,
   Next,
