@@ -9,10 +9,10 @@ await build({
   ],
   outDir: './npm',
   shims: {
-    deno: false,
+    deno: true,
   },
   compilerOptions: {
-    lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+    lib: ['ES2022', 'DOM', 'DOM.Iterable', 'ESNext.Collection'],
     target: 'ES2022',
   },
   package: {
@@ -33,6 +33,7 @@ await build({
       '@types/node': '~18.0.0',
     },
   },
+  test: true,
   postBuild() {
     Deno.copyFileSync('README.md', 'npm/README.md')
     Deno.copyFileSync('LICENSE', 'npm/LICENSE')

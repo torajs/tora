@@ -187,7 +187,7 @@ export class Tora {
         Response.json(d, { status: s, headers: h }),
       html: (c: string, s = 200, h?: Record<string, string>) =>
         new Response(c, { status: s, headers: { 'Content-Type': 'text/html', ...h } }),
-      redirect: (url, s = 302) => Response.redirect(url, s),
+      redirect: (url, s = 302) => Response.redirect(url, s as 301 | 302 | 303 | 307 | 308),
     }
 
     const global = this.#globalMiddlewares
