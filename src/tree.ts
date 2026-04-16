@@ -1,13 +1,3 @@
-/**
- * Route tree visualiser utilities for Tora.
- *
- * Two standalone functions are provided — import only what you need:
- * - `tree(app)` — full chain view showing every middleware and handler by name
- * - `treeCompact(app)` — compact view showing methods with middleware counts inline
- *
- * @module
- */
-
 import type { Tora } from './tora.ts'
 import type { RouteMatch, TreeNode } from './types.ts'
 
@@ -50,23 +40,7 @@ function walkCompact(node: TreeNode, prefix = ''): string {
   }).join('')
 }
 
-/**
- * Returns a full route tree string showing the complete middleware → handler
- * chain for every registered route.
- *
- * Named functions show their name. Anonymous arrows show as `<anonymous>`.
- *
- * @example
- * ```ts
- * console.log(tree(app))
- * // 🐯 Tora
- * // /
- * // └── api
- * //     └── users
- * //         ├── GET: auth → listUsers
- * //         └── POST: auth → validate → createUser
- * ```
- */
+/** Full chain view — shows every middleware and handler name per route. */
 export function tree(app: Tora): string {
   const root = app.getRoot()
   const rootMethods = Object.entries(root.handlers)
@@ -79,21 +53,7 @@ export function tree(app: Tora): string {
   return result + walkFull(root)
 }
 
-/**
- * Returns a compact route tree string showing each route's methods inline
- * with the middleware count in parentheses.
- *
- * Useful for a quick overview of large APIs without the noise of full chain names.
- *
- * @example
- * ```ts
- * console.log(treeCompact(app))
- * // 🐯 Tora
- * // / [GET]
- * // └── api
- * //     └── users [GET (1), POST (2)]
- * ```
- */
+/** Compact view — shows methods with middleware counts inline. */
 export function treeCompact(app: Tora): string {
   const root = app.getRoot()
   const rootMethods = Object.entries(root.handlers)

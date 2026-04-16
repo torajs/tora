@@ -1,29 +1,5 @@
-/**
- * CORS middleware for Tora. Handles preflight `OPTIONS` requests and attaches
- * the appropriate `Access-Control-*` headers to all responses.
- *
- * @module
- */
-
 import type { CorsOptions, Middleware } from '../types.ts'
 
-/**
- * Creates a CORS middleware with the given options.
- *
- * Handles preflight `OPTIONS` requests automatically and attaches
- * `Access-Control-*` headers to all other responses.
- *
- * @param options - CORS configuration. Defaults to `origin: '*'`.
- *
- * @example
- * ```ts
- * app.use(cors({
- *   origin: ['https://myapp.com'],
- *   credentials: true,
- *   allowHeaders: ['Content-Type', 'Authorization'],
- * }))
- * ```
- */
 export function cors(options: CorsOptions = {}): Middleware {
   const {
     origin = '*',
@@ -66,7 +42,6 @@ export function cors(options: CorsOptions = {}): Middleware {
 
     const response = await next()
 
-    // Reconstruct the response to avoid mutating potentially immutable headers
     const mutable = new Response(response.body, response)
     for (const [key, value] of Object.entries(corsHeaders)) {
       mutable.headers.set(key, value)

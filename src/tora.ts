@@ -1,8 +1,3 @@
-/**
- * @module
- * Core Tora framework class. Import `Tora` to create an application instance.
- */
-
 import type {
   Context,
   CookieOptions,
@@ -56,26 +51,6 @@ function buildCookieString(name: string, value: string, opts: CookieOptions): st
   return parts.join('; ')
 }
 
-/**
- * The Tora application class.
- *
- * Create an instance, register middleware and routes, then pass `app.fetch`
- * to your server of choice.
- *
- * @example
- * ```ts
- * const app = new Tora()
- *
- * app.use(logger(), cors())
- * app.onError(errorHandler())
- *
- * app.map({
- *   '/': { get: (ctx) => ctx.text('Hello') },
- * })
- *
- * Deno.serve(app.fetch)
- * ```
- */
 export class Tora {
   #root = new RadixNode()
   #staticMap = new Map<string, RouteMatch>()
@@ -86,58 +61,16 @@ export class Tora {
     this.fetch = this.fetch.bind(this)
   }
 
-  /**
-   * Registers one or more global middlewares that run on every request,
-   * before any route-level middleware.
-   *
-   * @example
-   * ```ts
-   * app.use(requestId(), rateLimiter(), logger(), cors())
-   * ```
-   */
   use(...middlewares: Middleware[]): this {
     this.#globalMiddlewares.push(...middlewares)
     return this
   }
 
-  /**
-   * Registers one or more error handler functions. Called whenever a handler
-   * or middleware throws. Handlers chain via `next()`. If none handle the error,
-   * a default `500` JSON response is returned.
-   *
-   * @example
-   * ```ts
-   * app.onError((err, ctx, next) => {
-   *   return ctx.json({ error: err.message }, err.status ?? 500)
-   * })
-   * ```
-   */
   onError(handler: ErrorHandler): this {
     this.#errorHandlers.push(handler)
     return this
   }
 
-  /**
-   * Registers routes from a declarative route tree. Can be called multiple
-   * times — each call adds routes to the same underlying radix tree.
-   *
-   * Keys in the tree are HTTP method names, `use` for scoped middleware,
-   * or path segments starting with `/` for nested routes.
-   *
-   * @example
-   * ```ts
-   * app.map({
-   *   '/api': {
-   *     use: [auth()],
-   *     '/users': {
-   *       get: listUsers,
-   *       post: route(validate(schema), createUser),
-   *       '/:id': { get: getUser, delete: deleteUser },
-   *     },
-   *   },
-   * })
-   * ```
-   */
   map(tree: RouteTree, basePath = '', parentMiddlewares: Middleware[] = []): void {
     const middlewares = parentMiddlewares.slice()
     if (tree.use) middlewares.push(...tree.use)
@@ -189,22 +122,12 @@ export class Tora {
     node.handlers[m] = { handler, middlewares, params: {} }
   }
 
-  /**
-   * Handles an incoming Web-standard `Request` and returns a `Response`.
-   *
-   * Bound to the instance in the constructor, so it can be passed directly
-   * as a callback without losing `this`:
-   *
-   * ```ts
-   * Deno.serve(app.fetch)
-   * ```
-   */
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
     const path = normalizePath(url.pathname)
     const { method } = request
 
-    // Single lookup — reuse the node for both match and 405 check
+    // static routes first, fall back to radix lookup
     let match: RouteMatch | null = this.#staticMap.get(`${method}:${path}`) ?? null
     let lookupNode: RadixNode | null = null
 
@@ -272,7 +195,6 @@ export class Tora {
     const total = global.length + local.length
     let index = 0
 
-    // Guard against next() being called more than once per middleware step
     const next: Next = () => {
       const i = index++
       if (i >= total) return match!.handler(ctx)
@@ -322,7 +244,6 @@ export class Tora {
     return next()
   }
 
-  /** Returns the internal radix tree root for use with tree visualiser utilities. */
   getRoot(): TreeNode {
     return this.#root
   }
