@@ -1,10 +1,6 @@
 {
   "name": "@tora/tora",
   "version": "0.1.4",
-  "exports": {
-    ".": "./src/mod.ts",
-    "./node": "./src/node-adaptor.ts"
-  },
   "publish": {
     "include": ["src/**/*.ts", "README.md", "LICENSE"]
   },
@@ -35,5 +31,10 @@
         "no-throw-literal"
       ]
     }
+  },
+  "exports": {
+    ".": "./src/mod.ts",
+    "./node": "./src/adaptor/node/node-adaptor.ts",
+    "./cors": "./src/middleware/cors/mod.ts"
   }
 }

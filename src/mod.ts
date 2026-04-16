@@ -43,9 +43,8 @@ export type {
   RateLimiterOptions,
 } from './types.ts'
 
-// Middlewares
-export { cors } from './middlewares/cors.ts'
-export { errorHandler } from './middlewares/error-handler.ts'
-export { logger } from './middlewares/logger.ts'
-export { rateLimiter } from './middlewares/rate-limiter.ts'
-export { requestId } from './middlewares/request-id.ts'
+// Middleware
+export { errorHandler } from './middleware/error-handler.ts'
+export { logger } from './middleware/logger.ts'
+export { rateLimiter } from './middleware/rate-limiter.ts'
+export { requestId } from './middleware/request-id.ts'

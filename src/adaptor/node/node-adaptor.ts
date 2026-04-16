@@ -14,7 +14,7 @@
  */
 
 import http from 'node:http'
-import type { Tora } from './tora.ts'
+import type { Tora } from '../../tora.ts'
 
 /**
  * Creates a Node.js `http.RequestListener` that bridges Tora's Web-standard
