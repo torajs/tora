@@ -1,3 +1,9 @@
+/**
+ * @module
+ * CORS middleware for Tora. Handles preflight `OPTIONS` requests and attaches
+ * `Access-Control-*` headers to all responses.
+ */
+
 import type { CorsOptions, Middleware } from '../../types.ts'
 
 export function cors(options: CorsOptions = {}): Middleware {
