@@ -12,12 +12,12 @@ await build({
     deno: true,
   },
   compilerOptions: {
-    lib: ['ES2022', 'DOM', 'DOM.Iterable', 'ESNext.Collection'],
+    lib: ['ESNext', 'DOM', 'DOM.Iterable', 'ESNext.Collection'],
     target: 'ES2022',
   },
   package: {
     name: '@torajs/tora',
-    version: '0.1.4',
+    version: '0.1.5',
     description: 'A lightweight web framework with a declarative map() API for Deno, Bun and Node.js',
     license: 'MIT',
     keywords: ['web', 'framework', 'http', 'router', 'middleware', 'deno', 'node'],
