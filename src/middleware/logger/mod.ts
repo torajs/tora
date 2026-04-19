@@ -1,4 +1,4 @@
-import type { Middleware } from '../types.ts'
+import type { Middleware } from '../../types.ts'
 
 export function logger(): Middleware {
   return async (ctx, next) => {

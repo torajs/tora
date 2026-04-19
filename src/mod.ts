@@ -45,6 +45,5 @@ export type {
 
 // Middleware
 export { errorHandler } from './middleware/error-handler.ts'
-export { logger } from './middleware/logger.ts'
 export { rateLimiter } from './middleware/rate-limiter.ts'
 export { requestId } from './middleware/request-id.ts'

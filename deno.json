@@ -35,6 +35,7 @@
   "exports": {
     ".": "./src/mod.ts",
     "./node": "./src/adaptor/node/node-adaptor.ts",
-    "./cors": "./src/middleware/cors/mod.ts"
+    "./cors": "./src/middleware/cors/mod.ts",
+    "./logger": "./src/middleware/logger/mod.ts"
   }
 }
