@@ -375,7 +375,7 @@ return ctx.json({ ok: true })
 Logs method, path, status, and response time to stdout.
 
 ```ts
-import { logger } from 'jsr:@tora/tora'
+import { logger } from 'jsr:@tora/tora/logger'
 
 app.use(logger())
 // [2026-04-10T12:00:00.000Z] GET /api/users 200 - 3ms
@@ -386,7 +386,7 @@ app.use(logger())
 Handles CORS headers and preflight `OPTIONS` requests.
 
 ```ts
-import { cors } from 'jsr:@tora/tora'
+import { cors } from 'jsr:@tora/tora/cors'
 
 app.use(cors({
   origin: ['https://myapp.com', 'https://staging.myapp.com'],
